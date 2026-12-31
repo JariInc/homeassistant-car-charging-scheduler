@@ -1,0 +1,89 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Auton latauksen ajastin",
+        "description": "Yhdistä hintalähde, auton entiteetit ja lataustehorajan entiteetti sekä aseta latausasetukset.",
+        "data": {
+          "price_entity_id": "Hintasensori (Nordpool Predict FI)",
+          "price_attribute": "Hintojen atribuutti",
+          "soc_entity_id": "Nykyisen akun varaustason entiteetti (%)",
+          "target_soc_entity_id": "Tavoiteltavan varaustason entiteetti (%)",
+          "connected_entity_id": "Auton kytkentätilan entiteetti",
+          "charger_power_limit_entity_id": "Lataustehorajan numerosensori (W)",
+          "threshold_price_entity_id": "Hintarajan entiteetti (samassa yksikössä kuin hintayksikkö)",
+          "price_unit": "Ulkoisten hintojen ja hintarajan yksikkö",
+          "emergency_soc": "Hätälatauksen varaustaso (%)",
+          "boost_soc": "Tehostetun latauksen varaustaso (%)",
+          "battery_capacity_kwh": "Akun käytettävä kapasiteetti (kWh)",
+          "charge_power_kw": "Latausteho (kW, verkkopuoli)",
+          "charging_efficiency": "Latauksen hyötysuhde (0-1)",
+          "power_limit_scale": "Tehorajan komennon kerroin"
+        },
+        "data_description": {
+          "price_attribute": "Oletus 'forecast' sensorille sensor.nordpool_predict_fi_price (tunnin timestamp/value-rivit yksikössä c/kWh sisältäen ALV:n ja lisämaksut).",
+          "power_limit_scale": "Kertoo vain numerosensorille kirjoitettavat watit (esim. 3 ha-elli-yksivaihekytkennälle)."
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "Entiteettiä ei löytynyt tai se on väärää tyyppiä",
+      "entity_not_numeric": "Entiteetin tila ei ole numero",
+      "price_attribute_missing": "Anna hintojen atribuutin nimi",
+      "price_attribute_invalid": "Hintojen atribuutti ei ole kelvollinen timestamp/value-rivien lista",
+      "power_limit_entity_required": "Valitse numerosensori lataustehorajalle",
+      "connected_entity_required": "Valitse binäärisensori tai input_boolean auton kytkentätilalle",
+      "threshold_required": "Valitse numeerinen hintarajan entiteetti",
+      "soc_levels_invalid": "Varaustasojen on oltava 0-100 ja hätätason enintään tehostetun tason suuruinen",
+      "battery_values_invalid": "Kapasiteetin, tehon ja kertoimen on oltava positiivisia ja hyötysuhteen välillä (0, 1]"
+    }
+  },
+  "selector": {
+    "price_unit": {
+      "options": {
+        "eur": "Euroa kilowattitunnilta (€/kWh)",
+        "cent": "Senttiä kilowattitunnilta (c/kWh)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "mode": {
+        "name": "Tila",
+        "state": {
+          "unplugged": "Ei kytketty",
+          "idle": "Valmis",
+          "emergency": "Hätälataus",
+          "boost": "Tehostus",
+          "normal": "Normaali"
+        }
+      }
+    },
+    "binary_sensor": {
+      "charging": {
+        "name": "Lataa"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Auton latauksen ajastimen asetukset",
+        "description": "Hintayksikkö, varaustasot sekä akku- ja latausarvot.",
+        "data": {
+          "price_unit": "Ulkoisten hintojen ja hintarajan yksikkö",
+          "emergency_soc": "Hätälatauksen varaustaso (%)",
+          "boost_soc": "Tehostetun latauksen varaustaso (%)",
+          "battery_capacity_kwh": "Akun käytettävä kapasiteetti (kWh)",
+          "charge_power_kw": "Latausteho (kW, verkkopuoli)",
+          "charging_efficiency": "Latauksen hyötysuhde (0-1)",
+          "power_limit_scale": "Tehorajan komennon kerroin"
+        }
+      }
+    },
+    "error": {
+      "soc_levels_invalid": "Varaustasojen on oltava 0-100 ja hätätason enintään tehostetun tason suuruinen",
+      "battery_values_invalid": "Kapasiteetin, tehon ja kertoimen on oltava positiivisia ja hyötysuhteen välillä (0, 1]"
+    }
+  }
+}

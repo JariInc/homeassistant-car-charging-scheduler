@@ -1,0 +1,7 @@
+{
+  "name": "Car Charging Scheduler",
+  "homeassistant": "2026.12.0",
+  "zip_release": true,
+  "filename": "car_charging_scheduler.zip",
+  "country": "FI"
+}

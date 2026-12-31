@@ -1,0 +1,89 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Car Charging Scheduler",
+        "description": "Connect the price source, car entities and charger power-limit entity, and set the charging preferences.",
+        "data": {
+          "price_entity_id": "Price entity (Nordpool Predict FI sensor)",
+          "price_attribute": "Price attribute",
+          "soc_entity_id": "Current battery SoC entity (%)",
+          "target_soc_entity_id": "Target SoC entity (%)",
+          "connected_entity_id": "Vehicle connected entity",
+          "charger_power_limit_entity_id": "Charger power-limit number entity (W)",
+          "threshold_price_entity_id": "Threshold price entity (same unit as price unit)",
+          "price_unit": "Price unit of external prices and threshold",
+          "emergency_soc": "Emergency SoC level (%)",
+          "boost_soc": "Boost SoC level (%)",
+          "battery_capacity_kwh": "Usable battery capacity (kWh)",
+          "charge_power_kw": "Charging power (kW, grid side)",
+          "charging_efficiency": "Charging efficiency (0-1)",
+          "power_limit_scale": "Power-limit command multiplier"
+        },
+        "data_description": {
+          "price_attribute": "Default 'forecast' for sensor.nordpool_predict_fi_price (hourly timestamp/value rows in c/kWh incl. VAT and extra fees).",
+          "power_limit_scale": "Multiplies the watts written to the number entity only (e.g. 3 for ha-elli single-phase wiring)."
+        }
+      }
+    },
+    "error": {
+      "entity_not_found": "Entity not found or wrong domain",
+      "entity_not_numeric": "The entity state is not a number",
+      "price_attribute_missing": "Enter a price attribute name",
+      "price_attribute_invalid": "The price attribute is not a valid list of timestamp/value rows",
+      "power_limit_entity_required": "Choose a number entity for the charger power limit",
+      "connected_entity_required": "Choose a binary sensor or input boolean for vehicle connected",
+      "threshold_required": "Choose a numeric threshold price entity",
+      "soc_levels_invalid": "SoC levels must be within 0-100 and emergency must not exceed boost",
+      "battery_values_invalid": "Capacity, power and scale must be positive and efficiency must be within (0, 1]"
+    }
+  },
+  "selector": {
+    "price_unit": {
+      "options": {
+        "eur": "Euros per kWh (€/kWh)",
+        "cent": "Cents per kWh (c/kWh)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "unplugged": "Unplugged",
+          "idle": "Idle",
+          "emergency": "Emergency",
+          "boost": "Boost",
+          "normal": "Normal"
+        }
+      }
+    },
+    "binary_sensor": {
+      "charging": {
+        "name": "Charging"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Car Charging Scheduler options",
+        "description": "Price unit, SoC levels and battery/charger values.",
+        "data": {
+          "price_unit": "Price unit of external prices and threshold",
+          "emergency_soc": "Emergency SoC level (%)",
+          "boost_soc": "Boost SoC level (%)",
+          "battery_capacity_kwh": "Usable battery capacity (kWh)",
+          "charge_power_kw": "Charging power (kW, grid side)",
+          "charging_efficiency": "Charging efficiency (0-1)",
+          "power_limit_scale": "Power-limit command multiplier"
+        }
+      }
+    },
+    "error": {
+      "soc_levels_invalid": "SoC levels must be within 0-100 and emergency must not exceed boost",
+      "battery_values_invalid": "Capacity, power and scale must be positive and efficiency must be within (0, 1]"
+    }
+  }
+}

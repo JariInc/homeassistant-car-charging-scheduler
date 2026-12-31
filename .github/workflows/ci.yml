@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+# A superseded PR run is cancelled; a push to main or the release gate always finishes.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest --cov-report=xml
+      # A tag run enters through workflow_call, so only push/PR runs report to Coveralls.
+      # The action passes the workflow token as the repo token, which Coveralls accepts for
+      # a public repository; no secret. base-path turns the XML's bare filenames
+      # (__init__.py) into repository paths (custom_components/car_charging_scheduler/__init__.py).
+      - if: github.event_name != 'workflow_call'
+        uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2
+        with:
+          file: coverage.xml
+          format: cobertura
+          base-path: custom_components/car_charging_scheduler
+      # orjson 3.13.0 (newest release, via the HA test harness) is affected by four unpatched
+      # advisories (all versions ≤ 3.13.0; Trail of Bits 2026-12-10). Pillow 13.0.0 (newest
+      # release, also via the HA test harness) is affected by CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9,
+      # all versions ≤ 13.0.0, ImageMath division/modulo crash). There is no upgrade path for
+      # either. Revisit when fixed releases ship.
+      - run: >-
+          uv run pip-audit
+          --ignore-vuln PYSEC-2026-4403
+          --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405
+          --ignore-vuln PYSEC-2026-4406
+          --ignore-vuln CVE-2026-137940
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run ty check
+
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master @ 2026-11-23

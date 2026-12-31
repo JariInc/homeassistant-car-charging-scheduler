@@ -1,0 +1,38 @@
+name: Release
+
+# A pushed v* tag re-runs the CI gate, checks the tag against manifest.json and
+# publishes a GitHub release with the zip the Marketplace installs (hacs.json: zip_release + filename).
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  gate:
+    # A called workflow can only use permissions its caller grants; mirror what ci.yml asks for.
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: gate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Tag must match manifest.json
+        run: |
+          version="$(python3 -c 'import json; print(json.load(open("custom_components/car_charging_scheduler/manifest.json"))["version"])')"
+          test "$GITHUB_REF_NAME" = "v$version" || { echo "::error::tag $GITHUB_REF_NAME does not match manifest version $version"; exit 1; }
+      # The Marketplace extracts a zip_release straight into custom_components/<domain>/,
+      # so manifest.json has to sit at the zip root with no folder around it.
+      - name: Pack the integration for the Marketplace
+        run: |
+          cd custom_components/car_charging_scheduler
+          zip -r "$RUNNER_TEMP/car_charging_scheduler.zip" . -x '*__pycache__*' '*.pyc'
+          unzip -l "$RUNNER_TEMP/car_charging_scheduler.zip" | grep -qE "^ *[0-9]+ +[0-9-]+ +[0-9:]+ +manifest\.json$" || { echo "::error::manifest.json is not at the zip root"; exit 1; }
+          mv "$RUNNER_TEMP/car_charging_scheduler.zip" "$GITHUB_WORKSPACE/custom_components/car_charging_scheduler.zip"
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" custom_components/car_charging_scheduler.zip --title "Car Charging Scheduler $GITHUB_REF_NAME" --generate-notes --verify-tag

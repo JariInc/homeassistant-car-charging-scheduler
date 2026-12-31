@@ -1,0 +1,16 @@
+{
+  "domain": "car_charging_scheduler",
+  "name": "Car Charging Scheduler",
+  "categories": [
+    "energy"
+  ],
+  "codeowners": [
+    "@JariInc"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/JariInc/homeassistant-car-charging-scheduler",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/JariInc/homeassistant-car-charging-scheduler/issues",
+  "version": "0.1.0"
+}

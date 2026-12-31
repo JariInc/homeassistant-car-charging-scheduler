@@ -1,0 +1,59 @@
+# Car Charging Scheduler schedule card for a Home Assistant Markdown card.
+# Edit dashboard -> Add card -> Markdown, then paste this YAML.
+# The card reads the mode sensor's attributes; it creates no extra entities.
+# Time labels use Home Assistant's local timezone (Europe/Helsinki in this setup).
+type: markdown
+title: Car charging schedule
+content: |-
+  {% set entity = 'sensor.car_charging_scheduler_mode' %}
+  {% set mode = states(entity) %}
+  {% set slots = state_attr(entity, 'slots') or [] %}
+  {% set soc = state_attr(entity, 'soc') %}
+  {% set target = state_attr(entity, 'target_soc') %}
+  {% set target_stale = state_attr(entity, 'target_soc_stale') %}
+  {% set price_unit = state_attr(entity, 'price_unit') or 'c/kWh' %}
+  {% set current_price = state_attr(entity, 'current_price') %}
+  {% set threshold = state_attr(entity, 'threshold_price') %}
+  {% set planned_cost = state_attr(entity, 'planned_cost_eur') %}
+  {% set shortfall = state_attr(entity, 'shortfall_kwh') or 0 %}
+  {% set unavailable = state_attr(entity, 'unavailable_inputs') or [] %}
+  {% set mode_labels = {
+    'unplugged': 'Unplugged',
+    'idle': 'Idle (target reached)',
+    'emergency': 'Emergency charging',
+    'boost': 'Boost charging',
+    'normal': 'Normal (cheapest slots)'
+  } %}
+
+  **Mode:** {{ mode_labels.get(mode, mode) }}
+  {% if soc is not none or target is not none %}
+  **SoC:** {{ soc if soc is not none else '–' }} % → **Target:** {{ target if target is not none else '–' }} %{% if target_stale %} *(retained)*{% endif %}
+  {% endif %}
+  {% if current_price is not none or threshold is not none %}
+  **Price:** {{ current_price if current_price is not none else '–' }} {{ price_unit }}{% if threshold is not none %} · **Threshold:** {{ threshold }} {{ price_unit }}{% endif %}
+  {% endif %}
+
+  {% if mode in ('normal', 'emergency', 'boost') %}
+  {% if slots %}
+  {% for slot in slots %}
+  - **{{ as_timestamp(slot.start) | timestamp_custom('%d.%m %H:%M') }}–{{ as_timestamp(slot.end) | timestamp_custom('%H:%M') }}** · {{ slot.price if slot.price is not none else '–' }} {{ price_unit }} · {{ '%.2f' | format(slot.energy_kwh) }} kWh · {% if slot.cost_eur is not none %}{{ '%.2f' | format(slot.cost_eur) }} €{% else %}– €{% endif %} · _{{ slot.phase }}_
+  {% endfor %}
+  {% if planned_cost is not none %}
+  **Planned cost:** {{ '%.2f' | format(planned_cost) }} €{% if shortfall > 0 %} · **Shortfall:** {{ '%.1f' | format(shortfall) }} kWh{% endif %}
+  {% endif %}
+  {% else %}
+  _No charging slots in the next 48 hours._
+  {% if mode == 'boost' and threshold is not none %}
+  _Waiting for the price to drop below {{ threshold }} {{ price_unit }}._
+  {% endif %}
+  {% endif %}
+  {% elif mode == 'unplugged' %}
+  _Charging is paused because the vehicle is not connected._
+  {% elif mode == 'idle' %}
+  _Charging target reached; nothing to schedule._
+  {% else %}
+  _Schedule unavailable._
+  {% endif %}
+  {% if unavailable %}
+  **Unavailable inputs:** {{ unavailable | join(', ') }}
+  {% endif %}
