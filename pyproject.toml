@@ -1,6 +1,6 @@
 [project]
 name = "homeassistant-car-charging-scheduler"
-version = "0.1.0"
+version = "0.0.1"
 description = "Home Assistant custom integration: threshold price optimized car charging"
 license = "MIT"
 license-files = ["LICENSE"]
